@@ -1,27 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LockIcon, MicIcon } from "@/components/hqyt/icons";
 import {
-  DISCLAIMER,
-  SAMPLE_PROMPTS,
-  buildAdvice,
-  type Product,
-} from "@/lib/mock-advice";
+  createInteractionClient,
+  type InteractionClient,
+} from "@/lib/interaction-client";
+import {
+  assertCanMutateAdvice,
+  createOfflineGate,
+} from "@/lib/cache/online";
+import { createStubVoiceAdapter } from "@/lib/voice/stub-voice-adapter";
+import type { VoicePort } from "@/lib/voice/voice-port";
+import type { ProductCardSnapshot } from "@hqyt/domain";
 
 type Phase = "home" | "listening" | "processing" | "advice";
-type AdviceState = ReturnType<typeof buildAdvice>;
+
+type UiProduct = ProductCardSnapshot & {
+  monogram: string;
+  pitch: string;
+  benefits: string[];
+  usage?: string;
+};
+
+type AdviceState = {
+  userText: string;
+  paragraphs: string[];
+  products: UiProduct[];
+  disclaimer: string;
+};
+
+const SAMPLE_PROMPTS = [
+  "最近睡眠浅",
+  "想了解调理脾胃",
+  "给长辈选滋补礼盒",
+] as const;
+
+const FALLBACK_DISCLAIMER =
+  "以上为养生参考，不能替代执业医师诊断或处方。如有不适，请线下就医。";
+
+const TENANT_ID = "huqingyutang";
+
+function monogramOf(name: string): string {
+  return name.replace(/（.*?）/g, "").slice(0, 1) || "余";
+}
+
+function toUiProduct(card: ProductCardSnapshot): UiProduct {
+  return {
+    ...card,
+    monogram: monogramOf(card.name),
+    pitch: card.benefitSummary,
+    benefits: card.benefitTags ?? [],
+  };
+}
 
 function PttControl({
   pressed,
   live,
   onClick,
+  disabled,
   size = 28,
   label = "点击说话",
 }: {
   pressed: boolean;
   live?: boolean;
   onClick: () => void;
+  disabled?: boolean;
   size?: number;
   label?: string;
 }) {
@@ -33,6 +77,8 @@ function PttControl({
         className="hqyt-ptt"
         aria-label={label}
         aria-pressed={pressed}
+        aria-disabled={disabled || undefined}
+        disabled={disabled}
         onClick={onClick}
       >
         <MicIcon size={size} />
@@ -41,46 +87,163 @@ function PttControl({
   );
 }
 
+function apiBase(): string {
+  return (
+    process.env.NEXT_PUBLIC_ADVISOR_API_URL ?? "http://127.0.0.1:8787"
+  );
+}
+
 export default function HomePage() {
   const [phase, setPhase] = useState<Phase>("home");
   const [advice, setAdvice] = useState<AdviceState | null>(null);
-  const [selected, setSelected] = useState<Product | null>(null);
-  const listenTimer = useRef<number | null>(null);
-  const processTimer = useRef<number | null>(null);
+  const [selected, setSelected] = useState<UiProduct | null>(null);
+  const [online, setOnline] = useState(true);
+  const [partial, setPartial] = useState("");
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const clientRef = useRef<InteractionClient | null>(null);
+  const voiceRef = useRef<VoicePort | null>(null);
+  const abortingRef = useRef(false);
+  const gate = useMemo(() => createOfflineGate(() => online), [online]);
 
   useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
     return () => {
-      if (listenTimer.current) window.clearTimeout(listenTimer.current);
-      if (processTimer.current) window.clearTimeout(processTimer.current);
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
     };
   }, []);
 
-  function clearTimers() {
-    if (listenTimer.current) window.clearTimeout(listenTimer.current);
-    if (processTimer.current) window.clearTimeout(processTimer.current);
-    listenTimer.current = null;
-    processTimer.current = null;
-  }
+  useEffect(() => {
+    clientRef.current = createInteractionClient(apiBase(), gate);
+  }, [gate]);
 
-  function startConsultation(prompt: string) {
-    clearTimers();
-    setSelected(null);
-    setAdvice(null);
-    setPhase("listening");
-    listenTimer.current = window.setTimeout(() => {
+  const ensureSession = useCallback(async () => {
+    if (sessionId) return sessionId;
+    const client = clientRef.current!;
+    const { sessionId: id } = await client.createSession(TENANT_ID);
+    setSessionId(id);
+    return id;
+  }, [sessionId]);
+
+  const runTurn = useCallback(
+    async (prompt: string, channel: "text" | "voice") => {
+      const mutate = assertCanMutateAdvice({ online });
+      if (!mutate.allowed) {
+        setError("离线仅可浏览缓存历史，无法提交新的咨询。");
+        return;
+      }
+      setError(null);
+      setSelected(null);
+      setAdvice(null);
       setPhase("processing");
-      processTimer.current = window.setTimeout(() => {
-        setAdvice(buildAdvice(prompt));
+
+      try {
+        const id = await ensureSession();
+        const client = clientRef.current!;
+        const clientRequestId = `cr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+        let text = "";
+        let tts = "";
+        let cards: ProductCardSnapshot[] = [];
+        let disclaimer = FALLBACK_DISCLAIMER;
+
+        for await (const ev of client.submitTurn({
+          schemaVersion: 1,
+          tenantId: TENANT_ID,
+          sessionId: id,
+          clientRequestId,
+          channel,
+          inputText: prompt,
+        })) {
+          if (ev.type === "product_cards") cards = ev.cards;
+          if (ev.type === "assistant_text") {
+            text = ev.displayText ?? ev.delta;
+            tts = ev.ttsText ?? tts;
+          }
+          if (ev.type === "safety") {
+            disclaimer = ev.disclaimer;
+          }
+        }
+
+        const paragraphs = text
+          .split(/\n+/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .filter((p) => p !== disclaimer);
+
+        setAdvice({
+          userText: prompt,
+          paragraphs: paragraphs.length ? paragraphs : [text],
+          products: cards.map(toUiProduct),
+          disclaimer,
+        });
         setPhase("advice");
-      }, 900);
-    }, 1100);
-  }
+
+        if (tts && voiceRef.current && !abortingRef.current) {
+          void voiceRef.current.speak(tts).catch(() => undefined);
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setError(msg === "offline_readonly" ? "离线不可提交咨询。" : msg);
+        setPhase("home");
+      }
+    },
+    [ensureSession, online],
+  );
+
+  const startVoice = useCallback(async () => {
+    const mutate = assertCanMutateAdvice({ online });
+    if (!mutate.allowed) {
+      setError("离线仅可浏览缓存历史，无法使用语音。");
+      return;
+    }
+
+    // Barge-in: second press during speak/processing cancels
+    if (phase === "listening" || phase === "processing" || phase === "advice") {
+      abortingRef.current = true;
+      await voiceRef.current?.abortTurn();
+      if (sessionId && clientRef.current) {
+        await clientRef.current.cancel(sessionId, TENANT_ID);
+      }
+      abortingRef.current = false;
+      setPhase("home");
+      return;
+    }
+
+    setError(null);
+    setPartial("");
+    setPhase("listening");
+
+    const voice = createStubVoiceAdapter({
+      onCancelApi: async () => {
+        if (sessionId && clientRef.current) {
+          await clientRef.current.cancel(sessionId, TENANT_ID);
+        }
+      },
+    });
+    voiceRef.current = voice;
+
+    await voice.startListening({
+      onPartial: (t) => setPartial(t),
+      onFinal: (final) => {
+        setPartial("");
+        void runTurn(final, "voice");
+      },
+    });
+  }, [online, phase, runTurn, sessionId]);
 
   function resetHome() {
-    clearTimers();
+    void voiceRef.current?.abortTurn();
     setPhase("home");
     setAdvice(null);
     setSelected(null);
+    setPartial("");
+    setError(null);
   }
 
   if (phase === "home") {
@@ -108,16 +271,16 @@ export default function HomePage() {
           <div className="hqyt-cta-group">
             <PttControl
               pressed={false}
-              onClick={() =>
-                startConsultation("最近睡眠浅，有什么调理方向？")
-              }
+              disabled={!online}
+              onClick={() => void startVoice()}
             />
             <p className="hqyt-ptt-label">点击说话</p>
             <button
               type="button"
               className="hqyt-text-fallback"
+              disabled={!online}
               onClick={() =>
-                startConsultation("最近睡眠浅，有什么调理方向？")
+                void runTurn("最近睡眠浅，有什么调理方向？", "text")
               }
             >
               或输入您的养生问题…
@@ -130,14 +293,25 @@ export default function HomePage() {
                 key={prompt}
                 type="button"
                 className="hqyt-chip-prompt"
-                onClick={() => startConsultation(prompt)}
+                disabled={!online}
+                onClick={() => void runTurn(prompt, "text")}
               >
                 {prompt}
               </button>
             ))}
           </div>
 
-          <p className="hqyt-disclaimer">{DISCLAIMER}</p>
+          {!online && (
+            <p className="hqyt-disclaimer" role="status">
+              当前离线：仅可浏览缓存历史，无法提交新咨询。
+            </p>
+          )}
+          {error && (
+            <p className="hqyt-disclaimer" role="alert">
+              {error}
+            </p>
+          )}
+          <p className="hqyt-disclaimer">{FALLBACK_DISCLAIMER}</p>
         </div>
       </main>
     );
@@ -148,7 +322,7 @@ export default function HomePage() {
       <header className="hqyt-topbar">
         <h1 className="hqyt-topbar__brand">胡庆余堂</h1>
         <span className="hqyt-status" aria-live="polite">
-          {phase === "listening" && "聆听中…"}
+          {phase === "listening" && (partial || "聆听中…")}
           {phase === "processing" && "庆余整理中…"}
           {phase === "advice" && "建议已备好"}
         </span>
@@ -205,7 +379,7 @@ export default function HomePage() {
                           {b}
                         </span>
                       ))}
-                      {product.suitableFor.slice(0, 1).map((s) => (
+                      {(product.suitableFor ?? []).slice(0, 1).map((s) => (
                         <span key={s} className="hqyt-chip hqyt-chip--audience">
                           {s}
                         </span>
@@ -237,14 +411,14 @@ export default function HomePage() {
                         className="hqyt-btn hqyt-btn--secondary hqyt-btn--disabled"
                         aria-disabled="true"
                       >
-                        去复购 · 即将开放
+                        再次回购 · 即将开放
                       </span>
                     </div>
                   </button>
                 ))}
               </div>
 
-              <p className="hqyt-disclaimer">{DISCLAIMER}</p>
+              <p className="hqyt-disclaimer">{advice.disclaimer}</p>
             </section>
           </>
         )}
@@ -256,17 +430,17 @@ export default function HomePage() {
             pressed={phase === "listening"}
             live={phase === "listening"}
             size={22}
-            onClick={() =>
-              startConsultation("想了解调理脾胃，有什么温和方向？")
-            }
+            disabled={!online && phase !== "listening"}
+            onClick={() => void startVoice()}
           />
           <input
             className="hqyt-input"
             placeholder="或输入您的养生问题…"
             aria-label="文字输入"
+            disabled={!online}
             onKeyDown={(e) => {
               if (e.key === "Enter" && e.currentTarget.value.trim()) {
-                startConsultation(e.currentTarget.value.trim());
+                void runTurn(e.currentTarget.value.trim(), "text");
                 e.currentTarget.value = "";
               }
             }}
@@ -285,10 +459,6 @@ export default function HomePage() {
           <div className="hqyt-sheet" onClick={(e) => e.stopPropagation()}>
             <h3>{selected.name}</h3>
             <p>{selected.pitch}</p>
-            <p>
-              <strong style={{ color: "var(--hqyt-color-text)" }}>用法：</strong>
-              {selected.usage}
-            </p>
             <div className="hqyt-chip-row">
               {selected.cautions.map((c) => (
                 <span key={c} className="hqyt-chip hqyt-chip--caution">
@@ -297,11 +467,21 @@ export default function HomePage() {
               ))}
             </div>
             <div className="hqyt-product-row__actions" style={{ marginTop: 16 }}>
-              <button type="button" className="hqyt-btn hqyt-btn--secondary" disabled>
+              <button
+                type="button"
+                className="hqyt-btn hqyt-btn--secondary"
+                disabled
+                aria-disabled="true"
+              >
                 加入清单 · 即将开放
               </button>
-              <button type="button" className="hqyt-btn hqyt-btn--secondary" disabled>
-                去复购 · 即将开放
+              <button
+                type="button"
+                className="hqyt-btn hqyt-btn--secondary"
+                disabled
+                aria-disabled="true"
+              >
+                再次回购 · 即将开放
               </button>
             </div>
             <button

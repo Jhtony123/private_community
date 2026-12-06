@@ -1,22 +1,32 @@
-# 胡庆余堂 · AI 养生顾问 UI Mock
+# 胡庆余堂 · Voice Advisor v1
 
-Clickable visual mock of the Huqingyutang voice-advisor Web UI for design-language review.
+Local demo of the Huqingyutang Guochao Now voice wellness advisor: speak or type → grounded product advice + cards + disclaimer.
 
-## Run
+## Quick start
+
+See **[docs/guides/local-demo.md](docs/guides/local-demo.md)**.
 
 ```bash
-npm install
-npm run dev
+pnpm install
+HQYT_RUNTIME=fake pnpm dev
 ```
 
-Open http://127.0.0.1:3000
+- Web http://127.0.0.1:3000  
+- API http://127.0.0.1:8787  
 
-## Interaction
+## Workspace
 
-- Tap **点击说话** or a sample chip on home → listening → advice thread
-- Product rows open a detail sheet; **加入清单 / 去复购** stay disabled
-- No Xiaozhi / live API — visual mock only
+| Package | Role |
+|---------|------|
+| `@hqyt/web` | Next.js Guochao Now channel shell |
+| `@hqyt/advisor-api` | Advisor Interaction API + FakeRuntime |
+| `@hqyt/domain` | Owned v1 schemas & ports |
+| `@hqyt/catalog` | Mock SKUs + ProductToolsPort |
 
-## Design tokens
+## Tests
 
-CSS variables from the project design system (`lacquer`, paper surfaces, Noto Serif SC + IBM Plex Sans SC).
+```bash
+HQYT_RUNTIME=fake pnpm test
+```
+
+All tests live under `tests/` only.
