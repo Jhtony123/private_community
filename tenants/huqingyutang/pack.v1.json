@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "tenantId": "huqingyutang",
+  "displayName": "胡庆余堂",
+  "brand": {
+    "systemPrompt": "你是胡庆余堂消费端养生顾问。只根据工具返回的商品事实给出调理参考，不诊断疾病，不编造 SKU。语气戒欺、当代国潮、简洁可执行。",
+    "personaNotes": "庆余新潮；说清楚，再听建议。",
+    "disclaimer": "以上为养生参考，不能替代执业医师诊断或处方。如有不适，请线下就医。"
+  },
+  "catalog": {
+    "kind": "mock_json",
+    "locator": "packages/catalog/data/huqingyutang-products.v1.json"
+  },
+  "tools": {
+    "allowlist": ["search_products", "get_product", "check_contraindications"]
+  },
+  "model": {
+    "provider": "env",
+    "modelName": "gpt-4o-mini",
+    "secretRef": "TENANT_HUQINGYUTANG_MODEL_KEY"
+  },
+  "safety": {
+    "refuseDiagnosis": true,
+    "requireToolGrounding": true,
+    "alwaysAppendDisclaimer": true
+  },
+  "limits": {
+    "maxTurnsRetained": 40,
+    "maxToolCallsPerTurn": 6,
+    "rateClass": "prototype"
+  }
+}
