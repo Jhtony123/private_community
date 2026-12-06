@@ -1,0 +1,222 @@
+[
+  {
+    "id": "hqyt-sleep-zaoren",
+    "name": "安神酸枣仁膏（示意）",
+    "category": "睡眠",
+    "benefit_tags": ["安神助眠", "缓和心绪"],
+    "suitable_for": ["轻压力人群", "熬夜后浅眠"],
+    "contraindications": ["孕妇慎用", "勿与安眠药同服"],
+    "usage": "每日 1–2 次，温水冲服；连续服用前请咨询药师。",
+    "compatibility_notes": "忌浓茶同服",
+    "short_pitch": "以酸枣仁、茯苓等传统思路配制，适合熬夜后浅眠调理参考。"
+  },
+  {
+    "id": "hqyt-sleep-lingzhi",
+    "name": "灵芝孢子粉（示意）",
+    "category": "睡眠",
+    "benefit_tags": ["安神", "体质调理"],
+    "suitable_for": ["亚健康调养"],
+    "contraindications": ["过敏体质慎用", "备孕咨询医师"],
+    "usage": "温水冲服，每日 1 袋。",
+    "compatibility_notes": "感冒发热暂停",
+    "short_pitch": "日常安神调养的轻滋补选择。"
+  },
+  {
+    "id": "hqyt-blood-ejiao",
+    "name": "阿胶糕（示意）",
+    "category": "气血",
+    "benefit_tags": ["补血养颜", "气血调养"],
+    "suitable_for": ["女性日常调养"],
+    "contraindications": ["妊娠慎用", "脾胃虚寒少用"],
+    "usage": "每日 10–15g，温水或黄酒烊化。",
+    "compatibility_notes": "忌萝卜同食",
+    "short_pitch": "经典气血调养思路，适合轻度乏力、面色偏白的日常参考。"
+  },
+  {
+    "id": "hqyt-blood-renshen",
+    "name": "人参阿胶浆（示意）",
+    "category": "气血",
+    "benefit_tags": ["气血双补", "节日礼赠"],
+    "suitable_for": ["中老年送礼", "疲劳调养"],
+    "contraindications": ["高血压者慎用人参", "糖尿病者注意糖分", "妊娠禁用"],
+    "usage": "按说明书用量；慢性病患者先咨询医师。",
+    "compatibility_notes": "忌与藜芦同用",
+    "short_pitch": "面向长辈的中档滋补礼盒示意款，强调稳健而非猛补。"
+  },
+  {
+    "id": "hqyt-blood-danggui",
+    "name": "当归黄芪茶（示意）",
+    "category": "气血",
+    "benefit_tags": ["益气养血", "温和调理"],
+    "suitable_for": ["办公室轻养生"],
+    "contraindications": ["月经量多慎用", "备孕咨询"],
+    "usage": "开水冲泡，每日 1–2 袋。",
+    "compatibility_notes": "忌生冷油腻",
+    "short_pitch": "温和气血调理茶饮，适合日常轻养。"
+  },
+  {
+    "id": "hqyt-digest-shanzha",
+    "name": "山楂麦芽饮（示意）",
+    "category": "脾胃消化",
+    "benefit_tags": ["消食健胃", "饭后舒缓"],
+    "suitable_for": ["饮食不节", "脾胃偏弱"],
+    "contraindications": ["胃酸过多慎用", "孕妇慎用"],
+    "usage": "饭后温服，每日 1–2 次。",
+    "compatibility_notes": "空腹少用",
+    "short_pitch": "面向饮食油腻后的消食调理参考。"
+  },
+  {
+    "id": "hqyt-digest-baihe",
+    "name": "健脾八珍糕（示意）",
+    "category": "脾胃消化",
+    "benefit_tags": ["健脾益气", "运化调理"],
+    "suitable_for": ["脾胃虚弱", "食欲不振"],
+    "contraindications": ["糖尿病注意糖分"],
+    "usage": "嚼服或温水送服，每日 2–3 块。",
+    "compatibility_notes": "忌生冷",
+    "short_pitch": "传统健脾糕点思路，适合脾胃偏弱的日常参考。"
+  },
+  {
+    "id": "hqyt-digest-chenpi",
+    "name": "陈皮普洱茶（示意）",
+    "category": "脾胃消化",
+    "benefit_tags": ["理气和胃", "消胀"],
+    "suitable_for": ["饭后胀气"],
+    "contraindications": ["阴虚燥热慎用"],
+    "usage": "沸水冲泡，可复泡。",
+    "compatibility_notes": "空腹少饮",
+    "short_pitch": "理气和胃的日常茶饮选择。"
+  },
+  {
+    "id": "hqyt-joint-duzhong",
+    "name": "杜仲壮骨粉（示意）",
+    "category": "关节",
+    "benefit_tags": ["强筋健骨", "腰膝调理"],
+    "suitable_for": ["中老年关节养护"],
+    "contraindications": ["孕妇禁用", "发热停用"],
+    "usage": "温水冲服，每日 1 袋。",
+    "compatibility_notes": "忌辛辣",
+    "short_pitch": "面向腰膝不适的日常养护参考，非止痛药。"
+  },
+  {
+    "id": "hqyt-joint-gusuibu",
+    "name": "骨碎补胶囊（示意）",
+    "category": "关节",
+    "benefit_tags": ["筋骨调理", "活动舒缓"],
+    "suitable_for": ["轻度关节不适"],
+    "contraindications": ["妊娠禁用", "过敏慎用"],
+    "usage": "遵说明书；持续不适请就医。",
+    "compatibility_notes": "勿与抗凝药擅自同用",
+    "short_pitch": "轻度筋骨调理示意款，强调养护而非治疗。"
+  },
+  {
+    "id": "hqyt-moist-fengdou",
+    "name": "铁皮枫斗晶（示意）",
+    "category": "润燥",
+    "benefit_tags": ["养阴生津", "口干缓解"],
+    "suitable_for": ["办公室轻养生", "秋燥"],
+    "contraindications": ["感冒发热暂停", "脾胃虚寒少用"],
+    "usage": "开水冲泡，每日 1–2 袋；忌浓茶同服。",
+    "compatibility_notes": "忌辛辣燥热",
+    "short_pitch": "铁皮石斛精制颗粒，日常养阴生津的轻滋补选择。"
+  },
+  {
+    "id": "hqyt-moist-luohanguo",
+    "name": "罗汉果菊花茶（示意）",
+    "category": "润燥",
+    "benefit_tags": ["润喉", "清润"],
+    "suitable_for": ["嗓子干痒", "空调房"],
+    "contraindications": ["脾胃虚寒少用"],
+    "usage": "沸水冲泡，可复泡。",
+    "compatibility_notes": "忌冰饮同服",
+    "short_pitch": "清润嗓喉的日常茶饮参考。"
+  },
+  {
+    "id": "hqyt-moist-pear",
+    "name": "雪梨膏（示意）",
+    "category": "润燥",
+    "benefit_tags": ["润肺生津", "秋燥调理"],
+    "suitable_for": ["干燥季节"],
+    "contraindications": ["糖尿病注意糖分", "痰湿重慎用"],
+    "usage": "温水冲服，每日 1–2 勺。",
+    "compatibility_notes": "冷藏开封后尽快食用",
+    "short_pitch": "秋燥时节的润肺生津膏方示意。"
+  },
+  {
+    "id": "hqyt-daily-gouqi",
+    "name": "枸杞菊花茶（示意）",
+    "category": "日常调理",
+    "benefit_tags": ["明目", "日常清润"],
+    "suitable_for": ["久视屏幕人群"],
+    "contraindications": ["外感发热暂停"],
+    "usage": "沸水冲泡，每日 1–2 杯。",
+    "compatibility_notes": "可配蜂蜜",
+    "short_pitch": "屏幕时代的轻日常调理茶饮。"
+  },
+  {
+    "id": "hqyt-daily-hongzao",
+    "name": "红枣桂圆茶（示意）",
+    "category": "日常调理",
+    "benefit_tags": ["温和补气", "安神辅助"],
+    "suitable_for": ["轻度疲劳"],
+    "contraindications": ["痰湿体质少用", "糖尿病注意"],
+    "usage": "沸水冲泡或煮饮。",
+    "compatibility_notes": "晚间可饮",
+    "short_pitch": "温和补气的日常茶饮，适合轻度疲劳参考。"
+  },
+  {
+    "id": "hqyt-daily-juhua",
+    "name": "杭白菊茶（示意）",
+    "category": "日常调理",
+    "benefit_tags": ["清肝明目", "解暑"],
+    "suitable_for": ["夏季清饮"],
+    "contraindications": ["脾胃虚寒少用"],
+    "usage": "沸水冲泡，可复泡。",
+    "compatibility_notes": "忌冰镇过久",
+    "short_pitch": "清润明目的基础茶饮选择。"
+  },
+  {
+    "id": "hqyt-sleep-baiziren",
+    "name": "柏子仁安神丸（示意）",
+    "category": "睡眠",
+    "benefit_tags": ["养心安神", "改善入睡"],
+    "suitable_for": ["入睡困难"],
+    "contraindications": ["便溏慎用", "孕妇慎用"],
+    "usage": "睡前温水送服；遵说明书。",
+    "compatibility_notes": "忌咖啡浓茶",
+    "short_pitch": "面向入睡偏难的安神调理参考。"
+  },
+  {
+    "id": "hqyt-blood-huangqi",
+    "name": "黄芪党参膏（示意）",
+    "category": "气血",
+    "benefit_tags": ["益气固表", "气虚调理"],
+    "suitable_for": ["气虚乏力"],
+    "contraindications": ["实热证慎用", "感冒初期停用"],
+    "usage": "温水冲服，每日 1–2 次。",
+    "compatibility_notes": "忌生冷",
+    "short_pitch": "气虚乏力方向的日常膏方示意。"
+  },
+  {
+    "id": "hqyt-digest-shenqu",
+    "name": "神曲消食片（示意）",
+    "category": "脾胃消化",
+    "benefit_tags": ["消食化积", "开胃"],
+    "suitable_for": ["积食"],
+    "contraindications": ["孕妇慎用"],
+    "usage": "饭后嚼服或送服。",
+    "compatibility_notes": "短期使用",
+    "short_pitch": "积食不适时的消食化积参考。"
+  },
+  {
+    "id": "hqyt-joint-niuxi",
+    "name": "牛膝舒筋贴（示意）",
+    "category": "关节",
+    "benefit_tags": ["外用舒缓", "活动辅助"],
+    "suitable_for": ["局部酸胀"],
+    "contraindications": ["破损皮肤禁用", "妊娠禁用"],
+    "usage": "外用贴敷，遵说明书。",
+    "compatibility_notes": "过敏停用",
+    "short_pitch": "局部酸胀的外用舒缓示意，非处方治疗。"
+  }
+]
