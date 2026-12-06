@@ -725,3 +725,6 @@ input {
   margin-top: var(--hqyt-space-4);
   width: 100%;
 }
+
+/* hide Next.js floating indicator in mock screenshots */
+nextjs-portal,[data-nextjs-toast],[data-next-badge],#__next-build-watcher{display:none!important}
